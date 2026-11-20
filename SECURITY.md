@@ -66,6 +66,10 @@ The main risks are:
 - leaking a `codexpro_token` or Cloudflare tunnel token
 - trusting a downloaded `cloudflared` binary without understanding where it came from
 
+## Editing files with existing credential-like text
+
+The `edit` and `write` tools compare secret-looking lines in the original file with the proposed new file. Unchanged occurrences already present in the file do not prevent unrelated edits; newly introduced, modified, or duplicated secret-looking lines remain blocked. This check is fail-closed for newly created files and does not change read-output redaction. `apply_patch` retains its conservative input-patch secret check. Existing credentials are not made safe by this exception: remove and rotate real credentials if they are discovered.
+
 ## Safer Defaults
 
 Default daily mode:
