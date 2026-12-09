@@ -68,7 +68,7 @@ The main risks are:
 
 ## Editing files with existing credential-like text
 
-The `edit` and `write` tools compare secret-looking lines in the original file with the proposed new file. Unchanged occurrences already present in the file do not prevent unrelated edits; newly introduced, modified, or duplicated secret-looking lines remain blocked. This check is fail-closed for newly created files and does not change read-output redaction. `apply_patch` retains its conservative input-patch secret check. Existing credentials are not made safe by this exception: remove and rotate real credentials if they are discovered.
+The `edit` and `write` tools compare secret-looking lines in the original file with the proposed new file. Unchanged occurrences already present in the file do not prevent unrelated edits; newly introduced, modified, or duplicated secret-looking lines remain blocked. This check is fail-closed for newly created files and does not change read-output redaction. `apply_patch` retains its conservative input-patch secret check. Non-credential code identifiers (such as `tokenizer`, `maxOutputTokens`, `tokenBudget`, TypeScript type annotations, and property-access expressions) are excluded to avoid false positives. Trusted local setups can disable the write/edit/apply_patch secret guard with `CODEXPRO_SECRET_WRITE_GUARD=0` (or `--no-secret-write-guard`), which does not disable blocked-path protection or read-output redaction. Existing credentials are not made safe by this exception: remove and rotate real credentials if they are discovered.
 
 ## Safer Defaults
 

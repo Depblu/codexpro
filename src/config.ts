@@ -30,6 +30,7 @@ export interface CodexProConfig {
   codexSessions: CodexSessionsMode;
   codexDir: string;
   writeMode: WriteMode;
+  secretWriteGuard: boolean;
   toolMode: ToolMode;
   exposeAbsolutePaths: boolean;
   inheritEnv: boolean;
@@ -295,6 +296,15 @@ export function loadConfig(argv = process.argv.slice(2)): CodexProConfig {
         ? args["require-bash-session"]
         : undefined;
   const writeArg = typeof args.write === "string" ? args.write : undefined;
+  const secretWriteGuardArg =
+    args["no-secret-write-guard"] === true
+      ? "false"
+      : args["secret-write-guard"] === true
+        ? "true"
+        : typeof args["secret-write-guard"] === "string"
+          ? args["secret-write-guard"]
+          : undefined;
+  const secretWriteGuardEnv = process.env.CODEXPRO_SECRET_WRITE_GUARD?.trim() || undefined;
   const toolModeArg = typeof args["tool-mode"] === "string" ? args["tool-mode"] : undefined;
   const widgetDomainArg = typeof args["widget-domain"] === "string" ? args["widget-domain"] : undefined;
   const toolCardsArg =
@@ -342,6 +352,7 @@ export function loadConfig(argv = process.argv.slice(2)): CodexProConfig {
     codexSessions: codexSessionsFrom(codexSessionsArg ?? process.env.CODEXPRO_CODEX_SESSIONS),
     codexDir: expandHome(codexDirArg || process.env.CODEXPRO_CODEX_DIR || path.join(os.homedir(), ".codex")),
     writeMode: writeModeFrom(writeArg ?? process.env.CODEXPRO_WRITE_MODE),
+    secretWriteGuard: boolFrom(secretWriteGuardArg ?? secretWriteGuardEnv, true),
     toolMode: toolModeFrom(toolModeArg ?? process.env.CODEXPRO_TOOL_MODE),
     exposeAbsolutePaths: boolFrom(process.env.CODEXPRO_EXPOSE_ABSOLUTE_PATHS, false),
     inheritEnv: process.env.CODEXPRO_INHERIT_ENV === "1",

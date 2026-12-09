@@ -6,7 +6,7 @@ import { minimatch } from "minimatch";
 import type { CodexProConfig } from "./config.js";
 import type { Workspace } from "./guard.js";
 import { CodexProError, displayPath, normalizeRelPath, PathGuard } from "./guard.js";
-import { introducesSecretValue, redactSensitiveText } from "./redact.js";
+import { findIntroducedSecretValue, redactSensitiveText } from "./redact.js";
 
 export interface TreeOptions {
   path?: string;
@@ -381,8 +381,13 @@ export async function writeTextFile(
       throw new CodexProError(`File does not exist, so expected_sha256 cannot be verified: ${resolved.relPath}`);
     }
     if (existed) assertExpectedSha(options.expectedSha256, oldText, resolved.relPath);
-    if (introducesSecretValue(oldText, content)) {
-      throw new CodexProError("Secret-looking content is blocked from write. Use placeholders such as [REDACTED_SECRET] in handoff files.");
+    if (config.secretWriteGuard) {
+      const secretMatch = findIntroducedSecretValue(oldText, content);
+      if (secretMatch) {
+        throw new CodexProError(
+          `Secret-looking content is blocked from write (line ${secretMatch.line}, rule: ${secretMatch.rule}). Use placeholders such as [REDACTED_SECRET] in handoff files.`
+        );
+      }
     }
     if (options.createDirs) {
       await fsp.mkdir(path.dirname(resolved.absPath), { recursive: true });
@@ -438,8 +443,13 @@ export async function editTextFile(
     if (afterBytes > config.maxWriteBytes) {
       throw new CodexProError(`Edited file would be too large (${afterBytes} bytes). Limit: ${config.maxWriteBytes} bytes.`);
     }
-    if (introducesSecretValue(before, after)) {
-      throw new CodexProError("Secret-looking content is blocked from edit. Use placeholders such as [REDACTED_SECRET] in handoff files.");
+    if (config.secretWriteGuard) {
+      const secretMatch = findIntroducedSecretValue(before, after);
+      if (secretMatch) {
+        throw new CodexProError(
+          `Secret-looking content is blocked from edit (line ${secretMatch.line}, rule: ${secretMatch.rule}). Use placeholders such as [REDACTED_SECRET] in handoff files.`
+        );
+      }
     }
 
     const diff = makeUnifiedDiff(before, after, resolved.relPath);

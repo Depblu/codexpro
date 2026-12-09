@@ -1839,6 +1839,7 @@ async function main(): Promise<void> {
     console.error(`[CodexPro] allowedRoots=${config.allowedRoots.join(", ")}`);
     console.error(`[CodexPro] bashMode=${config.bashMode}`);
     console.error(`[CodexPro] writeMode=${config.writeMode}`);
+    console.error(`[CodexPro] secretWriteGuard=${config.secretWriteGuard}`);
     console.error(`[CodexPro] widgetDomain=${config.widgetDomain}`);
   });
 }
